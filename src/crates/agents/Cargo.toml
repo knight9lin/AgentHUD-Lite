@@ -9,6 +9,12 @@ publish.workspace = true
 [lints]
 workspace = true
 
+[features]
+default = []
+# Enable all 36 upstream agents; default Lite build keeps only the 5 core families:
+# GPT (Codex), Gemini (Antigravity), Claude, DeepSeek, and Qoder (+ API relays).
+full-agents = []
+
 [dependencies]
 agent-hud-l10n.workspace = true
 serde.workspace = true

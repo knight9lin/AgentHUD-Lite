@@ -1,211 +1,176 @@
-<h1 align="center">Agent HUD</h1>
+<div align="center">
+
+# AgentHUD Lite · 五大主力 AI 智能体极速协同工作台
+
+**聚焦 GPT (Codex) × Gemini (Antigravity) × Claude × DeepSeek × Qoder 的轻量化桌面 HUD 与跨智能体 MCP 协作中枢**
+
+[![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-0078D6?logo=windows11&logoColor=white)](#-从源码构建与开发)
+[![Stack](https://img.shields.io/badge/Stack-Rust%20%7C%20Tauri%202%20%7C%20React%20%7C%20MCP-F97316?logo=rust&logoColor=white)](#️-架构与裁剪设计)
+[![Profile](https://img.shields.io/badge/Core%20Agents-GPT%20%C2%B7%20Gemini%20%C2%B7%20Claude%20%C2%B7%20DS%20%C2%B7%20Qoder-10B981)](#-五大主力智能体能力矩阵)
+[![Upstream](https://img.shields.io/badge/Upstream-agent--hud--open%20v0.7.5-6366F1)](https://github.com/jazzenchen/agent-hud-open)
+[![License](https://img.shields.io/badge/License-Apache--2.0-F59E0B)](LICENSE)
+
+**简体中文** · [English](README.en.md) · [🧩 智能体扩展指南](docs/AGENTS_PROFILE.md) · [📜 衍生声明](NOTICE)
+
+> 本项目基于优秀开源项目 **[jazzenchen/agent-hud-open](https://github.com/jazzenchen/agent-hud-open)**（`v0.7.5`，Apache-2.0 License）深度精简定制。
+> 在完整保留上游跨智能体 MCP 通信引擎、额度监控与桌面工作台能力的前提下，将默认全量 36 款智能体收敛至 **5 大核心主力家族**，并内置面向 Windows/多浮窗环境的低开销渲染默认配置；同时通过 Cargo Feature `full-agents` 保留零成本按需扩展能力。
+
+</div>
 
 <p align="center">
-  <strong>One workbench for your AI agents.</strong><br>
-  On your screen. On your phone. On your wrist.
+  <img src="docs/art/workbench.zh-CN.png" width="840" alt="AgentHUD Lite 统一协同工作台"><br>
+  <sub>多智能体会话总览 · 跨智能体派发时间线 · 实时额度监控与工具审批（示例数据）</sub>
 </p>
 
-<p align="center">
-  <a href="https://agenthud.app/mac"><img src="docs/buttons/mac.svg" alt="Download Agent HUD for Mac" width="180" height="36"></a>
-  <a href="https://apps.apple.com/app/id6812113619"><img src="docs/buttons/app-store.svg" alt="App Store: iPhone and Apple Watch" width="138" height="36"></a>
-  <a href="docs/build-from-source.md"><img src="docs/buttons/source.svg" alt="Build Agent HUD from source" width="181" height="36"></a>
-</p>
+---
 
-<p align="center">
-  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="https://agenthud.app">Website</a> · <a href="https://discord.gg/cpTPDgWwXR">Discord</a> · <a href="#community">WeChat group</a> · <a href="#supported-agents">Supported agents</a> · <a href="docs/README.md">Documentation</a>
-</p>
+## 🎯 为什么做 AgentHUD Lite？
 
-<p align="center">
-  <img src="docs/art/workbench.png" alt="Agent HUD's page in a browser window at this computer's own address. On the left, the computer's sessions grouped by project, each with its agent's logo, a session started from another listed under it, and two marked 1 waiting. In the middle, a Claude Code conversation with a request to run the checkout tests and its Deny and Allow buttons, and under the reply box the model, thinking and permission choices. On the right, the Timeline tab: the session's turns on one line and its messages with other agents branching off it, with a +2 where more branches are folded together. At the lower left, each agent's quota or balance." width="838"><br>
-  <sub>Every agent's sessions in one page, served by your own computer · Sample data</sub>
-</p>
+原版 Agent HUD 覆盖了 36 款 AI Coding Agent，功能非常全面，但在日常只主力使用少数头部模型的开发场景下，存在三个明显的体验痛点：
 
-Your agents work on your computer. Agent HUD puts them in one place: see who is working and who is waiting, pick up a conversation, make the next decision. At your desk, and after you leave it.
+1. **后台扫描与轮询冗余**：默认同时加载 36 个客户端发现器、28 个账号轮询器与 13 套 MCP 挂载目标，会持续扫描早已闲置的历史工具目录与账号配置；
+2. **桌面渲染与动画开销偏高**：在 Windows 透明 WebView2 顶层窗口环境下，默认开启的 WebGPU 光晕着色器、24fps 机器人画布动画与消息飞行特效容易与其他桌面美化/浮窗叠加产生卡顿；
+3. **MCP 工具上下文臃肿**：跨智能体通信协议的描述与枚举列出十余个未安装客户端，白白占用主对话的 System Prompt Token。
 
-## Install
+**AgentHUD Lite** 通过**编译期 Feature 门控 + 中心注册表收敛 + 轻量化渲染默认项**，打造一个“只留你真正在用的主力智能体、低占用、后续随时可一键扩展”的极速协同版本。
 
-```sh
-brew install --cask jazzenchen/tap/agent-hud     # Mac, with Homebrew
-npx @agenthud/install                            # Mac, Windows or Linux, with Node.js
+---
+
+## 🧠 五大主力智能体能力矩阵
+
+默认 Lite 构建仅激活以下 **5 大核心家族**（共 7 个客户端条目 + `relays` 自定义 API 中转站支持）：
+
+| 主力家族 | 对应客户端 (`id`) | 支持形态 | 额度 / 余额监控 | 跨智能体协作（MCP & Hooks） |
+| :--- | :--- | :--- | :--- | :--- |
+| **GPT (OpenAI)** | `codex` | Codex CLI / Codex Desktop | ChatGPT / Codex 额度 + 自定义中转 | `list_sessions` · `send_message`（队列/转向）· `start_session` · 权限钩子 |
+| **Gemini (Google)** | `antigravity` | Antigravity Desktop / IDE / `agy` CLI | Antigravity 额度 | `list_sessions` · `send_message` · `start_session` · 完成钩子 |
+| **Claude (Anthropic)** | `claude` | Claude Code CLI / Claude Desktop | Claude 额度 + 第三方 API | `list_sessions` · `send_message` · `start_session` · 插件与权限钩子 |
+| **DeepSeek** | `deepseek` | DeepSeek Harness / DeepSeek API | DeepSeek 官网余额 | `list_sessions` · `send_message`（队列/转向）· `start_session` · 实时插件 |
+| **Qoder (Alibaba)** | `qoder` · `qoder-cn` · `qoder-work` | Qoder / Qoder CN / Qoder Work | Qoder 额度 | `list_sessions` · `send_message`（含 CLI 唤醒）· 权限与完成钩子 |
+| **自定义 API 中转** | `relays` | 兼容自定义 OpenAI / Claude 中转服务 | 中转余额与倍率换算 | 配合 GPT / Claude / DeepSeek 账号使用 |
+
+---
+
+## ⚡ 精简与性能优化亮点
+
+### 1. 注册表级深度裁剪（非单纯前端隐藏）
+在 Rust 底层 `agent-hud-agents` 与 `agent-hud-platform` 直接收敛注册表，未启用的 29 个智能体**不会进入文件监听、账号轮询、钩子注入、MCP 枚举或 UI 渲染管线**：
+
+| 模块维度 | 上游全量版 (`v0.7.5`) | AgentHUD Lite（默认） | 缩减比例 |
+| :--- | :---: | :---: | :---: |
+| 客户端发现与日志采集 (`agent::ALL`) | 36 | **7**（5 大家族） | **-80.6%** |
+| 品牌引擎与设置项 (`brand::ALL`) | 36 | **7**（5 大家族） | **-80.6%** |
+| 账号与额度轮询器 (`agent::ACCOUNTS`) | 28 | **8**（5 大家族 + Relays） | **-71.4%** |
+| 跨智能体投递通道 (`delivery::Provider`) | 12 | **5** | **-58.3%** |
+| MCP 自动挂载目标 (`hud_tools::CLIENTS` & UI) | 13 | **5** | **-61.5%** |
+| 权限 / 完成钩子来源 (`PERMISSION` / `COMPLETION`) | 12 / 17 | **5 / 4** | **-58.3% / -76.5%** |
+| 套餐价格目录 (`plans::CATALOGS`) | 6 | **3**（Antigravity / Claude / Codex） | **-50.0%** |
+
+### 2. 开箱即用的低开销桌面渲染默认项
+- **默认关闭重型 GPU 动效**：在 `src/crates/core/src/lib.rs` 与 `src/packages/protocol/hud-defaults.json` 中默认关闭 `animations`、`glowEnabled`（避免创建常驻 WebGPU 上下文）、`botLogos`（避免 24/12/6 fps 画布帧循环）以及 `hidesFlights: true`（禁用消息飞行动画）；
+- **零亚克力合成负担**：默认 `solidTransparency: 0`、`dockTransparency: 0`，避免 Windows 透明 WebView2 + `ACCENT_ENABLE_ACRYLICBLURBEHIND` 带来的 DWM 掉帧；
+- **不强制开机自启**：默认 `launchAtLogin: false`，需要多智能体协同干活时按需启动，平时零常驻占用；
+- **完整继承上游 `v0.7.5` 核心性能修复**：增量日志读取、停止启动时全量重读 Antigravity 数据库、核心锁 400ms 单轮上限、修复 Antigravity 容器写入挤占 Codex 快速监听。
+
+---
+
+## 🏗️ 架构与裁剪设计
+
+```mermaid
+flowchart TB
+    subgraph Core5["Lite 默认 5 大主力智能体 (Default Profile)"]
+        GPT["GPT · Codex\n(CLI / Desktop)"]
+        Gem["Gemini · Antigravity\n(Desktop / IDE / CLI)"]
+        Cla["Claude\n(Code CLI / Desktop)"]
+        DS["DeepSeek\n(Harness / API)"]
+        Qod["Qoder\n(Global / CN / Work)"]
+    end
+
+    subgraph Gate["编译期裁剪门控 · Cargo Feature"]
+        LiteReg["agent::ALL (7) · ACCOUNTS (8)\nbrand::ALL (7) · Provider::ALL (5)\nhud_tools::CLIENTS (5)"]
+        FullOpt["可选扩展池 (29 Agents)\n#[cfg(feature = 'full-agents')]"]
+    end
+
+    subgraph Engine["Rust 核心与通信层 (agent-hud-core / platform / messaging)"]
+        Ingest["增量日志采集 & SQLite 统计\n(400ms 核心锁上限)"]
+        MCP["跨智能体 MCP 协同总线\nlist_sessions · send_message · start_session"]
+        Quota["账号额度 & Relay 余额轮询"]
+    end
+
+    subgraph UI["轻量化桌面层 (Tauri 2 + React)"]
+        HUD["低开销边缘 HUD\n(默认关闭 WebGPU 光晕 / 24fps 动画 / 亚克力)"]
+        Workbench["本机 Web 工作台 & 统计面板"]
+    end
+
+    GPT & Gem & Cla & DS & Qod <--> LiteReg
+    FullOpt -. "按需单行加回或开启特性" .-> LiteReg
+    LiteReg --> Ingest & MCP & Quota
+    Ingest & MCP & Quota --> HUD & Workbench
 ```
 
-Or download the [release](https://agenthud.app/mac). If Agent HUD is useful to you, a star helps other people find it.
+---
 
-## One workbench, in any browser.
+## 🤝 跨智能体 MCP 协同工作流
 
-**Every session, in one place.** The [release](https://agenthud.app/mac) serves the page above from your own computer. Open it on this computer, or on a phone, tablet or another computer on the same network.
+借助内置 MCP 服务，不同智能体可以直接在同一台电脑上分工协作（只传递精准任务文本，不污染彼此完整上下文）：
 
-- **See who is waiting**: every session, grouped by project, with its agent's mark.
-- **Approve right there**: allow or deny a tool call, answer a question, reply, or start a new session.
-- **Follow the work**: the plan as it advances, and what the agent changed in each file.
+- **`list_sessions`**：列出当前活跃的 Claude Code、Codex、Antigravity、DeepSeek Harness、Qoder 主会话状态与可投递项目目录；
+- **`list_models`**：查询各主力客户端可用模型、剩余额度与默认配置；
+- **`send_message`**：将代码 Review、子任务交接或回复精准投递到另一智能体的会话队列（Codex 与 DeepSeek Harness 还支持显式转向 `steer`）；
+- **`start_session`**：在授权工作目录下直接拉起另一个主力智能体的新会话执行并行任务；
+- **`list_sent_messages` / `get_replies`**：追踪已发任务与异步拾取回复，避免重复派单。
 
-## On your screen.
+---
 
-**Your agents, at a glance.** The edge of your screen tells you who is still busy, who is done and who is waiting for you.
+## 🧩 后续如何按需加回其他智能体？
 
-<p align="center">
-  <img src="docs/videos/agent-hud-loop.webp" alt="A tour of Agent HUD at a MacBook's notch. The glow breathes in red, yellow and green quota segments. A hover opens the panel on Claude's and Codex's quotas, a DeepSeek balance, the last 24 hours of tokens and the sessions, and a click turns Claude's quotas into burn rates. Claude then asks to run the test suite and is answered with Allow once, and its reply arrives as a New reply reminder whose card offers Return to session" width="450"> <img src="docs/videos/simple-mode-tour.webp" alt="A tour of Simple mode on the left edge of a display. Five agent logos sit in quota rings, then show percentages and a balance. Hovering a logo writes that agent's quotas on one line, and a click opens Claude's card with its limits, burn rates and the 24-hour token bars. A permission request is answered with Allow once, a New reply reminder opens with Return to session, and the HUD is dragged to the top edge and back" width="380"><br>
-  <sub>Notch mode at a MacBook's notch · Simple mode on any screen edge · Sample data</sub>
-</p>
+上游全部 36 款智能体的解析器代码均完整保留在仓库中，**扩展零重构成本**：
 
-- **Glow**: one colour per agent, from its most used quota. Green, yellow from 70% used, red from 90%.
-- **Hover**: quotas with their resets, balances, the last 24 hours of tokens, and the sessions.
-- **Requests**: approve, deny or answer right on the HUD, then jump back to the session in one click.
+- **追加单个智能体**（例如后续想加入 Cursor、Kimi、TRAE、WorkBuddy 等）：按 [docs/AGENTS_PROFILE.md](docs/AGENTS_PROFILE.md) 去掉对应条目的 `#[cfg(feature = "full-agents")]` 门控即可；
+- **一键构建全量 36 智能体版本**：
+  ```powershell
+  cargo check --workspace --features agent-hud-platform/full-agents
+  ```
 
-## On your phone.
+---
 
-**Keep moving when decisions are needed.** On iPhone, check progress, read replies and continue the conversation. When an agent reaches something only you can decide, you answer it there.
+## 🚀 从源码构建与开发
 
-<p align="center">
-  <img src="docs/art/phone.png" alt="Agent HUD on iPhone. Home: Claude's weekly limit and a request waiting for approval. Sessions: today's tokens and the sessions by project, with a session started from another listed under it. A session's page with its Conversation, Timeline, Tasks and Changes tabs and the request in the conversation." width="838">
-</p>
+### 环境要求
+- **Node.js** `24+` 与 **pnpm** `11+`
+- **Rust** `1.90+` 工具链与对应系统的 [Tauri 2 前置依赖](https://v2.tauri.app/start/prerequisites/)（Windows 需 MSVC Build Tools + WebView2）
 
-## On your wrist.
+### 构建与验证命令
 
-**Start from your wrist, continue on iPhone.** Raise your wrist and say an idea, and it becomes a session on the Mac at home. The reply comes back to your watch.
+```powershell
+# 1. 克隆仓库并安装前端依赖
+git clone https://github.com/knight9lin/AgentHUD-Lite.git
+cd AgentHUD-Lite
+pnpm install
 
-<p align="center">
-  <img src="docs/art/watch.png" alt="Four Apple Watch screens: recording a new note; the note's text with the button Send to an agent; Send to Claude or Codex; the note marked Codex has replied." width="838"><br>
-  <sub>A note spoken to Apple Watch becomes a Codex session on the Mac · Phone and watch away from home need <a href="#agent-hud-remote">Agent HUD Remote</a></sub>
-</p>
+# 2. 前端类型检查、打包与单元测试
+pnpm run typecheck
+pnpm run build
+pnpm run test:ts
 
-## Let your agents talk to each other.
+# 3. Rust 工作区编译检查（默认 Lite 5 智能体模式）
+cargo check --workspace
 
-**Your agents use Agent HUD too.** Through its built-in MCP server, Claude Code can ask a Codex session to review a change and get the answer back, or start a new session and hand the task over.
+# 4. 运行核心测试（Lite 模式 & 全量回归）
+cargo test -p agent-hud-hud
+cargo test -p agent-hud-agents --lib --features full-agents
 
-- **A message, not the conversation**: only what the agent writes goes across. The project itself is the shared context.
-- **Build your own UI**: tell an agent how you want the HUD to look, see the preview, and keep it with **Save**.
+# 5. 编译当前平台客户端（Windows / macOS / Linux）
+pnpm run build:windows -- --bundle   # Windows
+# pnpm run build:macos -- --bundle   # macOS
+# pnpm run build:linux -- --bundle   # Linux
+```
 
-[Agents messaging each other](https://agenthud.app/docs/en/mcp/messaging/)
+> **提示**：想在未安装本地智能体的环境下预览界面，可使用 `--demo` 参数启动示例模式。源码自编译版暂不含上游商业发行版的客户端自动回调安装与 iCloud Remote 中转，详情见 [docs/build-from-source.zh-CN.md](docs/build-from-source.zh-CN.md)。
 
-## Supported agents
+---
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/videos/agent-bots-row-dark.webp">
-    <img src="docs/videos/agent-bots-row-light.webp" alt="The logos of the agents Agent HUD supports, in one row. A wave runs across them: each logo wakes into its bot and works, a few hop with an exclamation mark to ask for approval, and they smile when done and turn back into their logos" width="840">
-  </picture>
-</p>
+## 📜 上游致谢与开源协议
 
-Install and sign in to the agents you want to follow; Agent HUD finds them by itself. All 27 show tokens and sessions. These four do everything:
-
-| Agent | Quota | Live status | Approvals | Questions | Replies | One click back | Agent messages |
-| --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Claude&nbsp;Code** | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| **Codex** | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| **Antigravity** | ✓ | ✓ | Opt-in | Opt-in | Opt-in | App | Opt-in |
-| **DeepSeek&nbsp;Harness** | Balance | ✓ | ✓ | ✓ | ✓ | Window | ✓ |
-
-**Known issue: Antigravity.** The Opt-in features above are off by default. Agent HUD can work with Antigravity in two ways. You turn one on by hand in Settings → Agents → Antigravity → Route, after reading what it risks, and the choice is yours.
-
-- **`agy`, Antigravity's command line (recommended).** [Google's terms](https://antigravity.google/terms) allow it. Today it starts new sessions, lists the models, and reads your quota when you refresh. It doesn't yet bring approvals, questions, replies or agent messages to existing sessions. `agy` has a known bug: since 1.5.17, a newly started `agy` can take over a conversation another `agy` is running ([antigravity-cli#1884](https://github.com/google-antigravity/antigravity-cli/issues/1884)), which can disturb your work and use quota, sometimes a lot. We reproduced it on 1.5.18 and 1.5.21 and found no way to prevent it from outside, so we advise using this route only when no other Antigravity CLI session is at work.
-- **Antigravity's local language server.** It brings every Opt-in feature above, in the desktop app too. Google's support has said third-party apps [should never call this internal interface](https://github.com/google-antigravity/antigravity-cli/issues/2053#issuecomment-7276575602), and Google's terms allow only supported interfaces and say it may suspend your Antigravity access for breaking them, with a way to appeal. We recommend `agy` instead.
-
-With either route or none, One click back opens Antigravity or the session's folder, not the exact conversation, and Agent HUD never reads Antigravity's saved sign-in. With no route on, sessions, tokens, live status and the quota from the CLI's status line still work; on Windows, where the status line cannot be installed, the quota needs one of the routes. More: [our question to Google](https://github.com/google-antigravity/antigravity-cli/issues/2053) and [#214](https://github.com/jazzenchen/agent-hud-open/issues/214).
-
-<details>
-<summary><strong>The other 23 agents, and what works with each</strong></summary>
-
-| Agent | Tokens and sessions | Quota | Live status | Approvals | Questions | Replies | One click back | Turns and calls | Agent messages |
-| --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Claude&nbsp;Code** | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| **Codex** | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| **DeepSeek&nbsp;Harness** | ✓ | Balance | ✓ | ✓ | ✓ | ✓ | Window | ✓ | ✓ |
-| **Antigravity** | ✓ | ✓ | ✓ | Opt-in | Opt-in | Opt-in | App | ✓ | Opt-in |
-| **Cursor** | ✓ | ✓ | ✓ |  |  | ✓ | ✓ |  | Limited |
-| **Grok&nbsp;CLI** | ✓ | ✓ | ✓ |  |  | ✓ |  |  |  |
-| **Grok&nbsp;Bot** | ✓ | ✓ | ✓ |  |  | ✓ | ✓ |  |  |
-| **GitHub&nbsp;Copilot&nbsp;CLI** | ✓ | ✓ | ✓ | ✓ |  | ✓ |  |  |  |
-| **OpenCode** | ✓ | ✓ |  |  |  | ✓ | ✓ |  | ✓ |
-| **Kilo&nbsp;Code** | ✓ |  |  |  |  | ✓ | ✓ |  |  |
-| **MiMo&nbsp;Code** | ✓ |  |  |  |  | ✓ | ✓ |  |  |
-| **Kimi** | ✓ | ✓ | ✓ |  |  | ✓ |  |  | ✓ |
-| **Pi** | ✓ | ✓ | ✓ |  |  | ✓ | ✓ |  | ✓ |
-| **Oh&nbsp;My&nbsp;Pi** | ✓ |  | ✓ |  |  | ✓ | ✓ |  |  |
-| **OpenClaw** | ✓ |  |  |  |  |  |  |  |  |
-| **Hermes&nbsp;Agent** | ✓ | ✓ | ✓ |  |  | ✓ |  |  |  |
-| **Factory&nbsp;Droid** | ✓ | ✓ | ✓ | ✓ |  | ✓ |  |  |  |
-| **TRAE** | Sessions | ✓ | ✓ |  |  | ✓ |  |  | Limited |
-| **Qoder** | ✓ | ✓ | ✓ | ✓ |  | ✓ |  | ✓ | Limited |
-| **ZCode** | ✓ |  | ✓ | ✓ | ✓ | ✓ |  |  | Limited |
-| **CodeBuddy** | ✓ |  |  | ✓ |  | ✓ |  |  |  |
-| **WorkBuddy** | ✓ | ✓ |  | ✓ |  | ✓ |  |  | Limited |
-| **Qwen&nbsp;Code** | ✓ |  |  | ✓ |  | ✓ |  |  |  |
-| **Devin** | ✓ | ✓ |  | ✓ |  | ✓ | ✓ |  |  |
-| **Cline** | ✓ | ✓ |  |  |  |  |  |  |  |
-| **Roo&nbsp;Code** | ✓ |  |  |  |  |  |  |  |  |
-| **Goose** | ✓ |  |  |  |  |  |  |  |  |
-
-**Limited** messaging means a message goes in only when one of the session's turns ends: an idle session does not get it until you start another turn there.
-
-**Kimi**: while the Kimi Code app or `kimi web` is open, an idle Kimi Code session takes a message at once and agents can start new Kimi Code sessions. This is on by default; turn off Kimi Code's KAP server in Settings → Agents → Kimi Code to stop it. Agent HUD uses [KAP, the protocol Kimi documents for other agents](https://www.kimi.com/code/docs/en/kimi-code-cli/guides/other-agents.html), and never starts Kimi Code itself. With it off, or with Kimi Code closed, a message goes in when one of the session's turns ends.
-
-Also: the **GLM Coding Plan**, **OpenCode Go**, **MiniMax** and **Volcengine Ark** plan quotas. Qoder includes Qoder CN and QoderWork, TRAE includes TRAE CN, and Devin includes the CLI and Devin Desktop. Codex CLI approvals need its hook trusted in Codex (the Codex app's need nothing), DeepSeek Harness approvals and questions need Agent HUD's plugin (Settings → Agent plugins), and Copilot's approvals and quota are each turned on in Settings. Qoder's, WorkBuddy's and TRAE's quotas show once you sign in to the vendor's site in Agent HUD's own window. TRAE reports no tokens, so only its sessions show, and it runs Agent HUD's hooks once you turn on its global hooks. Qoder records tokens, and so its turns, only for a model on your own key or with `QODER_EXPOSE_TOKEN_USAGE` set. A jump back to a terminal pane needs iTerm2, and Cursor opens a cloud agent's chat but only a local chat's folder. DeepSeek Harness's one click back brings its desktop app's window forward on macOS and Windows, not the session itself; on Windows the link already names the session, for when Harness supports it. An agent marked Limited under [Agent messages](https://agenthud.app/docs/en/mcp/messaging/) takes a message only when one of its turns ends, not while idle, and cannot be started in a new session; only an interactive Qoder CLI session takes one while idle. OpenCode 2, Qoder CN and QoderWork take agent messages without sending them. Factory Droid's quota needs a Factory API key, and Devin's quotas come from its CLI's local cache. Cursor's tokens come from Cursor 3.27 or later. Grok Bot's bots run on Cursor's servers, which report each bot's daily tokens; an account merged into SuperGrok reports none, so only its sessions show. Grok Bot's weekly quota comes from the same servers when Cursor is signed in to the Bot's account, otherwise from the Bot's own cache, which it refreshes only while in use. An account merged into SuperGrok has one weekly limit for Cursor and Grok Bot, and Cursor's block shows it as Cursor does.
-
-</details>
-
-## Know your token usage.
-
-**Quotas tell you how much is left. Token usage shows you how it was spent**: which agents, models and sessions, and how that changed over time.
-
-<p align="center">
-  <img src="docs/art/statistics.png" alt="The Statistics window over a year: tokens, their worth at API list prices, how many times the plans paid for themselves, a year of days as a heatmap, tokens by day stacked by model, and each agent's share." width="838">
-</p>
-
-| Dimension | What you can track |
-| --- | --- |
-| **Time** | Today, the last 7, 30 or 90 days, or a year. Every token stays on your computer. |
-| **Agents&nbsp;and&nbsp;models** | Each agent's share, tokens and cost, and the models behind them. |
-| **Sessions&nbsp;and&nbsp;turns** | A session's tokens with its sub-agents' part, context fill and cache hits. |
-| **Cost&nbsp;and&nbsp;plans** | An estimate at list price, and what each plan's usage would cost at API prices. |
-
-## Small footprint.
-
-**A HUD runs all day, so staying light is part of the experience.** Measured on a real Mac while idle, not claimed:
-
-<!-- Numbers come from release builds measured as docs/performance.md describes. -->
-<table>
-  <tr>
-    <td align="center" width="33%"><h3>about 7%</h3>of one CPU core</td>
-    <td align="center" width="33%"><h3>about 240 MB</h3>of memory</td>
-    <td align="center" width="33%"><h3>about 0.1 Wh</h3>over an 8-hour day</td>
-  </tr>
-</table>
-
-Built with Tauri 2: a Rust core, a React interface, and a thin native layer for each system. macOS and Windows today; Linux in preview. [How it is measured](docs/performance.md#measured-footprint)
-
-## Agent HUD Remote.
-
-**Your agents, wherever you are.** On the same network everything marked ✓ is free. Remote carries it to any network through your own iCloud, and adds what is marked ★.
-
-| | iPhone | Apple Watch |
-| --- | :---: | :---: |
-| Quotas, balances, token statistics and sessions | ✓ | ✓ |
-| Conversations, and messages to your agents | ★ | ★ |
-| Tool calls, questions and plans | ★ | ★ |
-| A spoken note that becomes a new session | ★ | ★ |
-| Alerts and Live Activities | ★ | ★ |
-
-<sub>✓ Free to use · ★ Needs a subscription</sub>
-
-**Check out in the App Store**, inside the iPhone app: [China mainland](https://apps.apple.com/cn/app/agent-hud/id6812113619) · [International](https://apps.apple.com/us/app/agent-hud/id6812113619)
-
-## Keep your data safe.
-
-- **Read on your computer**: the records your agents already keep. Usage history stays in a local database.
-- **Read from each vendor**: quotas and balances, with the agent's existing sign-in. No read sends a message to a model.
-- **Uploaded**: nothing, by a build from this source.
-
-What the release sends to your iPhone and Apple Watch, and how it is encrypted: [your data](docs/data.md).
-
-## Community
-
-Questions, ideas and bug reports are welcome on [Discord](https://discord.gg/cpTPDgWwXR), on [X (@Jazzen_Chen)](https://x.com/Jazzen_Chen), in the WeChat group, or in [issues](https://github.com/jazzenchen/agent-hud-open/issues). Scan the code with WeChat to join the group:
-
-<p><img src="https://agenthud.app/assets/community/wechat-group.png" alt="QR code to join the Agent HUD WeChat group" width="220"></p>
-
-The code changes every week. If it has expired, find me on Discord.
-
-## More
-
-[Coming soon](docs/roadmap.md) · [Common questions](docs/common-questions.md) · [Build from source](docs/build-from-source.md) · [Documentation](docs/README.md) · [Discord](https://discord.gg/cpTPDgWwXR) · [WeChat group](#community) · [Apache-2.0](LICENSE)
+- 本项目遵循 **[Apache License 2.0](LICENSE)** 开源协议，修改记录与版权归属说明详见 **[NOTICE](NOTICE)**。
+- 衷心感谢上游项目 **[jazzenchen/agent-hud-open](https://github.com/jazzenchen/agent-hud-open)**（作者 [@Jazzen_Chen](https://x.com/Jazzen_Chen)）提供的卓越多智能体 HUD 与跨智能体 MCP 协同架构。

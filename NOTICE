@@ -1,0 +1,31 @@
+AgentHUD Lite
+Copyright (c) 2026 knight9lin
+
+This product is a slimmed-down, performance-oriented derivative of Agent HUD:
+  Upstream project: https://github.com/jazzenchen/agent-hud-open
+  Upstream author:  Jazzen Chen (jazzenchen)
+  Upstream base:    v0.7.5 (commit c8dab72)
+  License:          Apache License, Version 2.0
+
+Summary of modifications in AgentHUD Lite:
+  1. Added a compile-time `full-agents` Cargo feature (disabled by default) so
+     the default Lite build registers and polls only 5 core AI agent families:
+     - GPT (OpenAI Codex CLI & Codex Desktop)
+     - Gemini (Google Antigravity Desktop / IDE / CLI)
+     - Claude (Claude Code CLI & Claude Desktop)
+     - DeepSeek (DeepSeek Harness & DeepSeek API)
+     - Qoder (Qoder / Qoder CN / Qoder Work)
+     plus custom API relay support (`relays`).
+  2. Trimmed cross-agent messaging providers (`delivery::Provider`), MCP tool
+     registrations (`hud_tools::CLIENTS` & frontend `knownClients`), hook
+     source lists (`PERMISSION_SOURCES` / `COMPLETION_SOURCES`), and MCP tool
+     schemas to match the 5 core agent families.
+  3. Applied lightweight desktop rendering defaults (`animations: false`,
+     `glowEnabled: false`, `botLogos: false`, `hidesFlights: true`,
+     `launchAtLogin: false`, `mode: "simple"`, zero Acrylic transparency) to
+     reduce GPU/WebView2 overhead on Windows.
+  4. Rewrote README documentation for the Lite edition and added an
+     extensibility guide (`docs/AGENTS_PROFILE.md`).
+
+All original copyrights, trademarks, and Apache-2.0 license terms from the
+upstream repository remain intact in LICENSE.

@@ -1,7 +1,7 @@
 {
   "panelLayout": {},
   "mode": "notch",
-  "glowEnabled": true,
+  "glowEnabled": false,
   "glowStyle": "blur",
   "glowEffect": "breathe",
   "edge": "top",
@@ -10,7 +10,7 @@
   "hidden": false,
   "hidesMessages": false,
   "hidesRequests": false,
-  "hidesFlights": false,
+  "hidesFlights": true,
   "hidesInFullScreen": false,
   "breathSeconds": 3,
   "idleBreathSeconds": 7,
@@ -54,7 +54,7 @@
   "quotaDetails": true,
   "resetCountdown": true,
   "tokenUsage": true,
-  "botLogos": true,
+  "botLogos": false,
   "panelWidth": 540,
   "layoutDensity": "normal",
   "panelSections": [
@@ -68,5 +68,5 @@
   "hasNotch": false,
   "notchWidth": 200,
   "notchHeight": 24,
-  "animations": true
+  "animations": false
 }

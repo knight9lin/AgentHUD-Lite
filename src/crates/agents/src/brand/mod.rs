@@ -38,44 +38,74 @@ pub use choice::{Choice, ENGINES};
 pub use pick::{pick, pick_chosen, Ask, Pick, Reason, State};
 pub use way::{Asks, Can, Means, Switch, Way, POSIX, SWITCHES};
 
-/// Every brand that has moved here, in the order Settings lists them. An
-/// agent not listed yet still goes by the tables it had before.
+/// Every brand that has moved here, in the order Settings lists them.
+/// Default Lite profile keeps the 5 core agent families:
+/// Claude, GPT (Codex), Gemini (Antigravity), DeepSeek, and Qoder.
 pub static ALL: &[&Brand] = &[
     &crate::claude::brand::BRAND,
     &crate::codex::brand::BRAND,
     &crate::antigravity::brand::BRAND,
     &crate::deepseek::brand::BRAND,
-    &crate::kimi::brand::BRAND,
-    &crate::cursor::brand::BRAND,
-    &crate::zcode::brand::BRAND,
-    &crate::buddy::brand::CODEBUDDY,
-    &crate::buddy::brand::CODEBUDDY_CN,
-    &crate::buddy::brand::WORKBUDDY,
     &crate::qoder::brand::BRAND,
     &crate::qoder::brand::BRAND_CN,
     &crate::qoder::brand::BRAND_WORK,
+    #[cfg(feature = "full-agents")]
+    &crate::kimi::brand::BRAND,
+    #[cfg(feature = "full-agents")]
+    &crate::cursor::brand::BRAND,
+    #[cfg(feature = "full-agents")]
+    &crate::zcode::brand::BRAND,
+    #[cfg(feature = "full-agents")]
+    &crate::buddy::brand::CODEBUDDY,
+    #[cfg(feature = "full-agents")]
+    &crate::buddy::brand::CODEBUDDY_CN,
+    #[cfg(feature = "full-agents")]
+    &crate::buddy::brand::WORKBUDDY,
+    #[cfg(feature = "full-agents")]
     &crate::trae::brand::BRAND,
+    #[cfg(feature = "full-agents")]
     &crate::trae::brand::BRAND_CN,
+    #[cfg(feature = "full-agents")]
     &crate::pi::brand::BRAND,
+    #[cfg(feature = "full-agents")]
     &crate::opencode::brand::BRAND,
+    #[cfg(feature = "full-agents")]
     &crate::pi::brand::OH_MY_PI,
+    #[cfg(feature = "full-agents")]
     &crate::opencode::brand::KILO,
+    #[cfg(feature = "full-agents")]
     &crate::opencode::brand::MIMO_CODE,
+    #[cfg(feature = "full-agents")]
     &crate::opencode::brand::TELEAGENT,
+    #[cfg(feature = "full-agents")]
     &crate::copilot::brand::BRAND,
+    #[cfg(feature = "full-agents")]
     &crate::qwen::brand::BRAND,
+    #[cfg(feature = "full-agents")]
     &crate::devin::brand::BRAND,
+    #[cfg(feature = "full-agents")]
     &crate::droid::brand::BRAND,
+    #[cfg(feature = "full-agents")]
     &crate::hermes::brand::BRAND,
+    #[cfg(feature = "full-agents")]
     &crate::goose::brand::BRAND,
+    #[cfg(feature = "full-agents")]
     &crate::grok::brand::CLI,
+    #[cfg(feature = "full-agents")]
     &crate::grok::brand::BOT,
+    #[cfg(feature = "full-agents")]
     &crate::openclaw::brand::BRAND,
+    #[cfg(feature = "full-agents")]
     &crate::cline::brand::CLINE,
+    #[cfg(feature = "full-agents")]
     &crate::cline::brand::ROO,
+    #[cfg(feature = "full-agents")]
     &crate::glm::brand::BRAND,
+    #[cfg(feature = "full-agents")]
     &crate::minimax::brand::BRAND,
+    #[cfg(feature = "full-agents")]
     &crate::minimax_code::brand::BRAND,
+    #[cfg(feature = "full-agents")]
     &crate::ark::brand::BRAND,
 ];
 

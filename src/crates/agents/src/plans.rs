@@ -75,8 +75,11 @@ static CATALOGS: &[&Catalog] = &[
     &crate::antigravity::plans::CATALOG,
     &crate::claude::plans::CATALOG,
     &crate::codex::plans::CATALOG,
+    #[cfg(feature = "full-agents")]
     &crate::cursor::plans::CATALOG,
+    #[cfg(feature = "full-agents")]
     &crate::copilot::plans::CATALOG,
+    #[cfg(feature = "full-agents")]
     &crate::grok::plans::CATALOG,
 ];
 

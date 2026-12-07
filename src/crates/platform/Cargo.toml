@@ -13,6 +13,8 @@ workspace = true
 # Session-start stand-ins (a Claude Code that runs no process) for other
 # crates' tests: `delivery::fixtures`.
 fixtures = []
+# Enable all 36 upstream agents; default Lite build keeps only the 5 core families.
+full-agents = ["agent-hud-agents/full-agents"]
 
 [dependencies]
 agent-hud-core.workspace = true

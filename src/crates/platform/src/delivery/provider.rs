@@ -42,18 +42,35 @@ impl Provider {
             "codex" => Some(Self::Codex),
             "antigravity" => Some(Self::Antigravity),
             "deepseek" => Some(Self::DeepSeek),
-            "cursor" => Some(Self::Cursor),
-            "trae" | "trae-cn" => Some(Self::Trae),
-            "workbuddy" | "codebuddy" => Some(Self::WorkBuddy),
-            "zcode" => Some(Self::ZCode),
             "qoder" | "qoder-cn" | "qoder-work" => Some(Self::Qoder),
+            #[cfg(feature = "full-agents")]
+            "cursor" => Some(Self::Cursor),
+            #[cfg(feature = "full-agents")]
+            "trae" | "trae-cn" => Some(Self::Trae),
+            #[cfg(feature = "full-agents")]
+            "workbuddy" | "codebuddy" => Some(Self::WorkBuddy),
+            #[cfg(feature = "full-agents")]
+            "zcode" => Some(Self::ZCode),
+            #[cfg(feature = "full-agents")]
             "kimi" => Some(Self::Kimi),
+            #[cfg(feature = "full-agents")]
             "pi" => Some(Self::Pi),
+            #[cfg(feature = "full-agents")]
             "opencode" => Some(Self::OpenCode),
             _ => None,
         }
     }
     /// Every client, in the order clients are offered.
+    #[cfg(not(feature = "full-agents"))]
+    pub const ALL: [Provider; 5] = [
+        Self::Claude,
+        Self::Codex,
+        Self::Antigravity,
+        Self::DeepSeek,
+        Self::Qoder,
+    ];
+    /// Every client, in the order clients are offered.
+    #[cfg(feature = "full-agents")]
     pub const ALL: [Provider; 12] = [
         Self::Claude,
         Self::Codex,

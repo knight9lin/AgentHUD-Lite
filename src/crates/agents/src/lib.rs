@@ -87,32 +87,52 @@ pub const PERMISSION_SOURCES: &[&str] = &[
     "qoder",
     "qoder-cn",
     "qoder-work",
+    #[cfg(feature = "full-agents")]
     "codebuddy",
+    #[cfg(feature = "full-agents")]
     "workbuddy",
+    #[cfg(feature = "full-agents")]
     "zcode",
+    #[cfg(feature = "full-agents")]
     "qwen",
+    #[cfg(feature = "full-agents")]
     "devin",
+    #[cfg(feature = "full-agents")]
     "copilot",
+    #[cfg(feature = "full-agents")]
     "droid",
 ];
 /// The clients with a completion hook, from their descriptors (see the test).
 pub const COMPLETION_SOURCES: &[&str] = &[
     "antigravity",
-    "cursor",
-    "copilot",
     "qoder",
     "qoder-cn",
     "qoder-work",
+    #[cfg(feature = "full-agents")]
+    "cursor",
+    #[cfg(feature = "full-agents")]
+    "copilot",
+    #[cfg(feature = "full-agents")]
     "codebuddy",
+    #[cfg(feature = "full-agents")]
     "workbuddy",
+    #[cfg(feature = "full-agents")]
     "zcode",
+    #[cfg(feature = "full-agents")]
     "qwen",
+    #[cfg(feature = "full-agents")]
     "devin",
+    #[cfg(feature = "full-agents")]
     "hermes",
+    #[cfg(feature = "full-agents")]
     "droid",
+    #[cfg(feature = "full-agents")]
     "goose",
+    #[cfg(feature = "full-agents")]
     "trae",
+    #[cfg(feature = "full-agents")]
     "trae-cn",
+    #[cfg(feature = "full-agents")]
     "kimi",
 ];
 pub const HOOK_FLAGS: &[&str] = &[

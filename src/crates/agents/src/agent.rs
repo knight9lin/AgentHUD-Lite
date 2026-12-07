@@ -1,10 +1,11 @@
 //! The descriptor every client has, and the registry of them all.
 use crate::hooks::{Hooks, Observer};
 use crate::{acp::Acp, Channel, Discovery, PerOs, Replies, Source};
+use crate::{antigravity, claude, codex, deepseek, qoder};
+#[cfg(feature = "full-agents")]
 use crate::{
-    antigravity, ark, buddy, claude, cline, codex, copilot, cursor, deepseek, devin, droid, glm,
-    goose, grok, hermes, kimi, minimax, minimax_code, openclaw, opencode, pi, qoder, qwen, trae,
-    zcode,
+    ark, buddy, cline, copilot, cursor, devin, droid, glm, goose, grok, hermes, kimi, minimax,
+    minimax_code, openclaw, opencode, pi, qwen, trae, zcode,
 };
 
 /// What Agent HUD knows about one client. Each behaviour the contract names
@@ -45,78 +46,126 @@ pub struct Agent {
 }
 
 /// Every client, in the order Settings and the statistics list them.
+/// Default Lite profile keeps the 5 core agent families:
+/// Claude, GPT (Codex), DeepSeek, Gemini (Antigravity), and Qoder.
 pub static ALL: &[&Agent] = &[
     &claude::AGENT,
     &codex::AGENT,
     &deepseek::AGENT,
     &antigravity::AGENT,
-    &cursor::AGENT,
-    &grok::CLI,
-    &grok::BOT,
-    &copilot::AGENT,
-    &openclaw::AGENT,
-    &hermes::AGENT,
-    &zcode::AGENT,
-    &buddy::CODEBUDDY,
-    &buddy::CODEBUDDY_CN,
-    &buddy::WORKBUDDY,
-    &qwen::AGENT,
-    &opencode::AGENT,
-    &kimi::AGENT,
-    &pi::AGENT,
     &qoder::QODER,
     &qoder::QODER_CN,
     &qoder::QODER_WORK,
+    #[cfg(feature = "full-agents")]
+    &cursor::AGENT,
+    #[cfg(feature = "full-agents")]
+    &grok::CLI,
+    #[cfg(feature = "full-agents")]
+    &grok::BOT,
+    #[cfg(feature = "full-agents")]
+    &copilot::AGENT,
+    #[cfg(feature = "full-agents")]
+    &openclaw::AGENT,
+    #[cfg(feature = "full-agents")]
+    &hermes::AGENT,
+    #[cfg(feature = "full-agents")]
+    &zcode::AGENT,
+    #[cfg(feature = "full-agents")]
+    &buddy::CODEBUDDY,
+    #[cfg(feature = "full-agents")]
+    &buddy::CODEBUDDY_CN,
+    #[cfg(feature = "full-agents")]
+    &buddy::WORKBUDDY,
+    #[cfg(feature = "full-agents")]
+    &qwen::AGENT,
+    #[cfg(feature = "full-agents")]
+    &opencode::AGENT,
+    #[cfg(feature = "full-agents")]
+    &kimi::AGENT,
+    #[cfg(feature = "full-agents")]
+    &pi::AGENT,
+    #[cfg(feature = "full-agents")]
     &trae::TRAE,
+    #[cfg(feature = "full-agents")]
     &trae::TRAE_CN,
+    #[cfg(feature = "full-agents")]
     &devin::AGENT,
+    #[cfg(feature = "full-agents")]
     &glm::AGENT,
+    #[cfg(feature = "full-agents")]
     &minimax::AGENT,
+    #[cfg(feature = "full-agents")]
     &minimax_code::AGENT,
+    #[cfg(feature = "full-agents")]
     &ark::AGENT,
+    #[cfg(feature = "full-agents")]
     &opencode::KILO,
+    #[cfg(feature = "full-agents")]
     &opencode::MIMO_CODE,
+    #[cfg(feature = "full-agents")]
     &opencode::TELEAGENT,
+    #[cfg(feature = "full-agents")]
     &pi::OH_MY_PI,
+    #[cfg(feature = "full-agents")]
     &droid::AGENT,
+    #[cfg(feature = "full-agents")]
     &cline::CLINE,
+    #[cfg(feature = "full-agents")]
     &cline::ROO_CODE,
+    #[cfg(feature = "full-agents")]
     &goose::AGENT,
 ];
 
 /// Every account reader, in the order the engine reads them, one at a
-/// time. A provider is not always one client: Grok Bot's quota covers its
-/// CLI and its Bot, beside the CLI's own xAI credits, the open agents' plans
-/// are read per plan, and relays are read for whichever clients send their
-/// calls through them.
+/// time. Default Lite profile polls only the 5 core agent families + custom relays.
 pub static ACCOUNTS: &[&crate::account::Provider] = &[
     &claude::account::PROVIDER,
     &codex::account::PROVIDER,
     &deepseek::account::PROVIDER,
     &antigravity::account::PROVIDER,
-    &cursor::account::PROVIDER,
-    &grok::account::PROVIDER,
-    &grok::credits::PROVIDER,
-    &copilot::account::PROVIDER,
-    &devin::account::PROVIDER,
-    &hermes::account::PROVIDER,
-    &crate::coding_plans::KIMI,
-    &crate::coding_plans::GLM,
-    &crate::coding_plans::OPENCODE_GO,
-    &minimax::account::PROVIDER,
-    &minimax_code::account::PROVIDER,
-    &ark::account::PROVIDER,
-    &cline::account::PROVIDER,
     &crate::relays::PROVIDER,
-    &droid::account::PROVIDER,
-    &zcode::account::PROVIDER,
     &crate::qoder::account::QODER,
     &crate::qoder::account::QODER_CN,
     &crate::qoder::account::QODER_WORK,
+    #[cfg(feature = "full-agents")]
+    &cursor::account::PROVIDER,
+    #[cfg(feature = "full-agents")]
+    &grok::account::PROVIDER,
+    #[cfg(feature = "full-agents")]
+    &grok::credits::PROVIDER,
+    #[cfg(feature = "full-agents")]
+    &copilot::account::PROVIDER,
+    #[cfg(feature = "full-agents")]
+    &devin::account::PROVIDER,
+    #[cfg(feature = "full-agents")]
+    &hermes::account::PROVIDER,
+    #[cfg(feature = "full-agents")]
+    &crate::coding_plans::KIMI,
+    #[cfg(feature = "full-agents")]
+    &crate::coding_plans::GLM,
+    #[cfg(feature = "full-agents")]
+    &crate::coding_plans::OPENCODE_GO,
+    #[cfg(feature = "full-agents")]
+    &minimax::account::PROVIDER,
+    #[cfg(feature = "full-agents")]
+    &minimax_code::account::PROVIDER,
+    #[cfg(feature = "full-agents")]
+    &ark::account::PROVIDER,
+    #[cfg(feature = "full-agents")]
+    &cline::account::PROVIDER,
+    #[cfg(feature = "full-agents")]
+    &droid::account::PROVIDER,
+    #[cfg(feature = "full-agents")]
+    &zcode::account::PROVIDER,
+    #[cfg(feature = "full-agents")]
     &crate::buddy::account::WORKBUDDY,
+    #[cfg(feature = "full-agents")]
     &crate::buddy::account::CODEBUDDY,
+    #[cfg(feature = "full-agents")]
     &crate::buddy::account::CODEBUDDY_CN,
+    #[cfg(feature = "full-agents")]
     &trae::account::TRAE,
+    #[cfg(feature = "full-agents")]
     &trae::account::TRAE_CN,
 ];
 
@@ -158,25 +207,28 @@ mod tests {
     #[test]
     fn a_session_opens_where_its_agent_says() {
         use serde_json::json;
-        assert_eq!(
-            session_target("grok-bot", "grok-bot:acct:126dbae3-ad9b", None, None),
-            Some(json!({"kind":"grok-bot-agent","id":"126dbae3-ad9b"}))
-        );
-        // Not a Grok Bot session id: no bot to open.
-        assert_eq!(session_target("grok-bot", "onqw4zbomnwg", None, None), None);
-        assert_eq!(
-            session_target("grok-bot", "grok-bot:acct:", None, None),
-            None
-        );
-        assert_eq!(
-            session_target("cursor", "cursor:bc-12", None, None),
-            Some(json!({"kind":"cursor-agent","id":"bc-12","cwd":null}))
-        );
-        assert_eq!(
-            session_target("cursor", "cursor:3e8f", Some("/w/p"), None),
-            Some(json!({"kind":"cursor-agent","id":"3e8f","cwd":"/w/p"}))
-        );
-        assert_eq!(session_target("cursor", "cursor:3e8f", None, None), None);
+        #[cfg(feature = "full-agents")]
+        {
+            assert_eq!(
+                session_target("grok-bot", "grok-bot:acct:126dbae3-ad9b", None, None),
+                Some(json!({"kind":"grok-bot-agent","id":"126dbae3-ad9b"}))
+            );
+            // Not a Grok Bot session id: no bot to open.
+            assert_eq!(session_target("grok-bot", "onqw4zbomnwg", None, None), None);
+            assert_eq!(
+                session_target("grok-bot", "grok-bot:acct:", None, None),
+                None
+            );
+            assert_eq!(
+                session_target("cursor", "cursor:bc-12", None, None),
+                Some(json!({"kind":"cursor-agent","id":"bc-12","cwd":null}))
+            );
+            assert_eq!(
+                session_target("cursor", "cursor:3e8f", Some("/w/p"), None),
+                Some(json!({"kind":"cursor-agent","id":"3e8f","cwd":"/w/p"}))
+            );
+            assert_eq!(session_target("cursor", "cursor:3e8f", None, None), None);
+        }
         assert_eq!(
             session_target(
                 "deepseek",

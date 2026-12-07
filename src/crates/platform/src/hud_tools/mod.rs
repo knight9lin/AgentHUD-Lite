@@ -46,6 +46,19 @@ pub enum Client {
 }
 
 /// In the order Settings shows them.
+/// Default Lite profile keeps only the 5 core agent families:
+/// Claude Code, Codex (GPT), DeepSeek Harness, Antigravity (Gemini), and Qoder.
+#[cfg(not(feature = "full-agents"))]
+pub const CLIENTS: [Client; 5] = [
+    Client::ClaudeCode,
+    Client::Codex,
+    Client::DeepSeek,
+    Client::Antigravity,
+    Client::Qoder,
+];
+
+/// In the order Settings shows them.
+#[cfg(feature = "full-agents")]
 pub const CLIENTS: [Client; 13] = [
     Client::ClaudeCode,
     Client::Codex,
