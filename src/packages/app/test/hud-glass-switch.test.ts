@@ -1,0 +1,29 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  getScreenHUDConfig,
+  parseHUDConfigStore,
+  updateScreenHUDConfig,
+} from "../src/lib/hud-config-store.ts";
+
+const screen = { id: "main", monitorIndex: 0, hasNotch: false };
+const second = { ...screen, id: "second", monitorIndex: 1 };
+const saved = { version: 3 as const, global: {}, screens: {} };
+
+test("the glass switch on trial is one for every screen", () => {
+  assert.equal(getScreenHUDConfig(saved, screen).clearGlass, false);
+  const on = updateScreenHUDConfig(saved, screen.id, { clearGlass: true });
+  const restored = parseHUDConfigStore(JSON.parse(JSON.stringify(on)))!;
+  assert.equal(getScreenHUDConfig(restored, screen).clearGlass, true);
+  assert.equal(getScreenHUDConfig(restored, second).clearGlass, true);
+});
+
+test("a screen's own earlier glass choice gives way to the one switch", () => {
+  const earlier = {
+    version: 3 as const,
+    global: {},
+    screens: { [screen.id]: { clearGlass: true } },
+  };
+  const restored = parseHUDConfigStore(JSON.parse(JSON.stringify(earlier)))!;
+  assert.equal(getScreenHUDConfig(restored, screen).clearGlass, false);
+});

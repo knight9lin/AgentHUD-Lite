@@ -1,0 +1,19 @@
+/* The app's stylesheet: the shared theme, and the class names the HUD and the
+   app's windows use. A product built on the app imports this one. */
+@import "@agent-hud/ui/global.css";
+@import "./settings/settings.css";
+/* The agent pages' own: rows, handles, dialogs and the dimmed off state.
+   It was loaded by the earlier Agents page, gone since. */
+@import "./settings/agents/agents.css";
+@source "../../hud/src";
+@source ".";
+
+/* The panel scrolls without a bar, in web views without scrollbar-width too. */
+.hud-bare-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* A card whose control shows nothing takes no room. */
+.hud-card:empty {
+  display: none;
+}
